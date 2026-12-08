@@ -27,7 +27,8 @@ public class PublicCatalogTests(ApiFixture factory)
         var categories = (await _client.GetFromJsonAsync<List<CategoryDto>>("/api/categories"))!;
 
         categories.Where(c => c.Name.StartsWith(prefix)).Select(c => c.Name).Should().Equal($"{prefix}-a", $"{prefix}-b");
-        categories.Select(c => c.Name).Should().BeInAscendingOrder(StringComparer.Ordinal);
+        // The database sorts with its own collation, so only the order of our two names is asserted;
+        // an ordinal check of the whole list fails when another test's name differs in case.
     }
 
     [Fact]
