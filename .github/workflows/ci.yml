@@ -49,6 +49,9 @@ jobs:
       - name: Restore tools
         run: dotnet tool restore
 
+      - name: Restore packages
+        run: dotnet restore backend/src/Api
+
       - name: Check for model changes without a migration
         run: >
           dotnet ef migrations has-pending-model-changes
