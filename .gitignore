@@ -1,0 +1,9 @@
+.env
+bin/
+obj/
+.vs/
+*.user
+node_modules/
+
+# Uploaded files
+backend/src/Api/uploads/

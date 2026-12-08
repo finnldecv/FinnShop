@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Project tokens (single source of values) */
+  --bg-base: #ffffff;
+  --bg-surface: #f8fafc;
+  --text-default: #0f172a;
+  --text-muted: #64748b;
+  --accent-primary: #0f766e;
+  --on-accent: #ffffff;
+  --border-default: #e2e8f0;
+  --state-error: #dc2626;
+  --state-success: #15803d;
+  --state-warning: #b45309;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius: 0.5rem;
+
+  /* shadcn/ui aliases */
+  --background: var(--bg-base);
+  --card: var(--bg-base);
+  --popover: var(--bg-base);
+  --foreground: var(--text-default);
+  --card-foreground: var(--text-default);
+  --popover-foreground: var(--text-default);
+  --muted: var(--bg-surface);
+  --secondary: var(--bg-surface);
+  --accent: var(--bg-surface);
+  --muted-foreground: var(--text-muted);
+  --secondary-foreground: var(--text-default);
+  --accent-foreground: var(--text-default);
+  --primary: var(--accent-primary);
+  --ring: var(--accent-primary);
+  --primary-foreground: var(--on-accent);
+  --border: var(--border-default);
+  --input: var(--border-default);
+  --destructive: var(--state-error);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-text-default: var(--text-default);
+  --color-text-muted: var(--text-muted);
+  --color-accent-primary: var(--accent-primary);
+  --color-on-accent: var(--on-accent);
+  --color-border-default: var(--border-default);
+  --color-state-error: var(--state-error);
+  --color-state-success: var(--state-success);
+  --color-state-warning: var(--state-warning);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-family: var(--font-sans);
+  }
+  /* One visible keyboard focus style for links and native controls.
+     shadcn components set their own ring and opt out with focus-visible:outline-none. */
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+  }
+}

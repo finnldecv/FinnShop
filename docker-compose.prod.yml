@@ -1,0 +1,77 @@
+# Production-style example: database, API, and web app. Everything comes from the .env file next to
+# this one (see .env.example). Nothing environment-specific is baked into the images.
+#
+#   docker compose -f docker-compose.prod.yml up -d --build db
+#   docker compose -f docker-compose.prod.yml --profile migrate run --rm --build migrate
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Put a TLS-terminating reverse proxy or load balancer in front of the "web" service; see docs/DEPLOYMENT.md.
+
+name: finnshop-prod
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # One-shot step that applies the EF Core migrations. Not started by "up"; run it on every deployment.
+  migrate:
+    profiles: ["migrate"]
+    build:
+      context: ./backend
+      target: migrate
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ./backend
+    image: finnshop-api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (at least 32 characters)}
+      Jwt__Issuer: ${JWT_ISSUER:-FinnShop}
+      Jwt__Audience: ${JWT_AUDIENCE:-FinnShop.Frontend}
+      Cors__AllowedOrigins__0: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN in .env (for example https://shop.example.com)}
+      # The API is reachable only through the web container, so trust its X-Forwarded-* headers.
+      ForwardedHeaders__Enabled: "true"
+      RateLimiting__AuthPermitLimit: ${AUTH_PERMIT_LIMIT:-10}
+      RateLimiting__AuthWindowSeconds: ${AUTH_WINDOW_SECONDS:-60}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    # No "ports": only the web container reaches the API.
+
+  web:
+    build:
+      context: ./frontend
+    image: finnshop-web
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: api:8080
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  uploads:
